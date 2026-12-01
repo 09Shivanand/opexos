@@ -1,0 +1,35 @@
+# Same routing as docker/nginx/default.conf, but PHP-FPM is in this container
+# and the port comes from Render's $PORT (substituted by opexos-start).
+# server_tokens is already off in Alpine's /etc/nginx/nginx.conf.
+
+server {
+    listen __PORT__;
+    server_name _;
+    root /usr/share/nginx/html;
+    client_max_body_size 55m;
+
+    include /etc/nginx/snippets/security-headers.conf;
+
+    location ~ ^/(api|health|metrics)(/|$) {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param DOCUMENT_ROOT /var/www/html/public;
+        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+        fastcgi_read_timeout 60s;
+        fastcgi_pass 127.0.0.1:9000;
+    }
+
+    location /assets/ {
+        expires 1y;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}

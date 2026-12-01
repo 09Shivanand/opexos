@@ -1,0 +1,378 @@
+{
+  "code": "pharma",
+  "name": "Pharmaceutical manufacturing",
+  "version": "1.2.0",
+  "description": "Oral solid dosage: dispensing, granulation, blending, compression, coating, packaging, QA/QC, documentation and line clearance.",
+  "terminology": {
+    "process.activity": {
+      "one": "Operation",
+      "other": "Operations"
+    },
+    "process.task": {
+      "one": "Step",
+      "other": "Steps"
+    }
+  },
+  "org_levels": [
+    {
+      "code": "site",
+      "name": "Site",
+      "plural": "Sites",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "plant",
+      "name": "Plant",
+      "plural": "Plants",
+      "parents": [
+        "site"
+      ]
+    },
+    {
+      "code": "block",
+      "name": "Block",
+      "plural": "Blocks",
+      "parents": [
+        "plant"
+      ]
+    },
+    {
+      "code": "room",
+      "name": "Room",
+      "plural": "Rooms",
+      "parents": [
+        "block"
+      ]
+    }
+  ],
+  "process_levels": [
+    {
+      "code": "process",
+      "name": "Process",
+      "plural": "Processes",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "activity",
+      "name": "Operation",
+      "plural": "Operations",
+      "capturable": true,
+      "parents": [
+        "process"
+      ]
+    },
+    {
+      "code": "task",
+      "name": "Step",
+      "plural": "Steps",
+      "capturable": true,
+      "parents": [
+        "activity"
+      ]
+    }
+  ],
+  "classification_schemes": [
+    {
+      "code": "delay_reason",
+      "name": "Delay reason",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "qa_release",
+          "label": "Waiting for QA release",
+          "semantic": "waiting"
+        },
+        {
+          "code": "line_clearance",
+          "label": "Line clearance pending",
+          "semantic": "waiting"
+        },
+        {
+          "code": "ipc",
+          "label": "Waiting for IPC result",
+          "semantic": "waiting"
+        },
+        {
+          "code": "documentation",
+          "label": "Documentation / BMR",
+          "semantic": "delay"
+        },
+        {
+          "code": "change_parts",
+          "label": "Change parts not ready",
+          "semantic": "delay"
+        },
+        {
+          "code": "equipment",
+          "label": "Equipment fault",
+          "semantic": "delay"
+        }
+      ]
+    },
+    {
+      "code": "study_type",
+      "name": "Study type",
+      "applies_to": "study",
+      "values": [
+        {
+          "code": "machine_setup",
+          "label": "Machine setup study",
+          "meta": {
+            "method": "smed"
+          }
+        },
+        {
+          "code": "changeover",
+          "label": "Product changeover study",
+          "meta": {
+            "method": "smed"
+          }
+        },
+        {
+          "code": "line_clearance",
+          "label": "Line clearance study",
+          "meta": {
+            "method": "time"
+          }
+        },
+        {
+          "code": "dispensing",
+          "label": "Dispensing study",
+          "meta": {
+            "method": "time_motion"
+          }
+        },
+        {
+          "code": "operator_sampling",
+          "label": "Operator work sampling",
+          "meta": {
+            "method": "work_sampling"
+          }
+        },
+        {
+          "code": "press_oee",
+          "label": "Tablet press OEE",
+          "meta": {
+            "method": "oee"
+          }
+        }
+      ]
+    }
+  ],
+  "process_library": [
+    {
+      "key": "osd.process",
+      "level": "process",
+      "code": "OSD",
+      "name": "Oral solid dosage manufacturing",
+      "children": [
+        {
+          "key": "osd.dispensing",
+          "level": "activity",
+          "code": "DSP",
+          "name": "Dispensing",
+          "value_class": "va",
+          "children": [
+            {
+              "key": "osd.dispensing.weigh",
+              "level": "task",
+              "code": "DSP-01",
+              "name": "Weigh and verify material",
+              "value_class": "va"
+            },
+            {
+              "key": "osd.dispensing.label",
+              "level": "task",
+              "code": "DSP-02",
+              "name": "Label containers",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "osd.granulation",
+          "level": "activity",
+          "code": "GRN",
+          "name": "Granulation",
+          "value_class": "va"
+        },
+        {
+          "key": "osd.blending",
+          "level": "activity",
+          "code": "BLD",
+          "name": "Blending",
+          "value_class": "va"
+        },
+        {
+          "key": "osd.compression.setup",
+          "level": "activity",
+          "code": "CMP-SET",
+          "name": "Compression machine setup",
+          "children": [
+            {
+              "key": "osd.compression.setup.clearance",
+              "level": "task",
+              "code": "CMP-SET-01",
+              "name": "Line clearance check",
+              "value_class": "bva"
+            },
+            {
+              "key": "osd.compression.setup.parts",
+              "level": "task",
+              "code": "CMP-SET-02",
+              "name": "Collect change parts",
+              "value_class": "nva"
+            },
+            {
+              "key": "osd.compression.setup.tooling",
+              "level": "task",
+              "code": "CMP-SET-03",
+              "name": "Fit punches and dies",
+              "value_class": "va"
+            },
+            {
+              "key": "osd.compression.setup.adjust",
+              "level": "task",
+              "code": "CMP-SET-04",
+              "name": "Set weight and hardness",
+              "value_class": "va"
+            },
+            {
+              "key": "osd.compression.setup.ipc",
+              "level": "task",
+              "code": "CMP-SET-05",
+              "name": "First-off sample and IPC",
+              "value_class": "bva"
+            },
+            {
+              "key": "osd.compression.setup.release",
+              "level": "task",
+              "code": "CMP-SET-06",
+              "name": "QA release to run",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "osd.compression.run",
+          "level": "activity",
+          "code": "CMP-RUN",
+          "name": "Compression run",
+          "value_class": "va"
+        },
+        {
+          "key": "osd.coating",
+          "level": "activity",
+          "code": "COT",
+          "name": "Coating",
+          "value_class": "va"
+        },
+        {
+          "key": "osd.packaging",
+          "level": "activity",
+          "code": "PKG",
+          "name": "Packaging",
+          "value_class": "va"
+        },
+        {
+          "key": "osd.documentation",
+          "level": "activity",
+          "code": "DOC",
+          "name": "Batch record documentation",
+          "value_class": "bva"
+        },
+        {
+          "key": "osd.qc",
+          "level": "activity",
+          "code": "QC",
+          "name": "QC testing",
+          "value_class": "bva"
+        }
+      ]
+    }
+  ],
+  "custom_fields": [
+    {
+      "entity": "batch",
+      "key": "product",
+      "label": "Product",
+      "type": "text"
+    },
+    {
+      "entity": "batch",
+      "key": "product_strength",
+      "label": "Product strength",
+      "type": "text",
+      "help": "e.g. 500 mg"
+    },
+    {
+      "entity": "batch",
+      "key": "batch_size_units",
+      "label": "Batch size",
+      "type": "integer",
+      "unit": "tablets",
+      "min": 0
+    },
+    {
+      "entity": "org_unit",
+      "key": "cleanroom_grade",
+      "label": "Cleanroom grade",
+      "type": "select",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "CNC"
+      ]
+    },
+    {
+      "entity": "org_unit",
+      "key": "line",
+      "label": "Line",
+      "type": "text"
+    }
+  ],
+  "kpis": [
+    {
+      "code": "setup_time",
+      "name": "Machine setup time",
+      "unit": "s",
+      "formula": "cycle_time",
+      "direction": "lower_is_better",
+      "target": 3600,
+      "warning": 4500,
+      "critical": 5400,
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ]
+    }
+  ],
+  "ai_context": {
+    "domain_notes": "GMP oral solid dosage plant. Changes to steps that are BVA for regulatory reasons (line clearance, QA release, documentation) need QA agreement; recommendations should say so.",
+    "glossary": [
+      {
+        "term": "BMR",
+        "meaning": "Batch manufacturing record."
+      },
+      {
+        "term": "IPC",
+        "meaning": "In-process control."
+      }
+    ]
+  },
+  "regulated": true,
+  "methodologies": [
+    "time",
+    "time_motion",
+    "motion",
+    "work_sampling",
+    "process",
+    "smed",
+    "oee"
+  ]
+}

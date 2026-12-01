@@ -1,0 +1,7 @@
+environment         = "pilot"
+region              = "ap-south-1"
+domain              = "pilot.opexos.example"
+certificate_arn     = "arn:aws:acm:ap-south-1:123456789012:certificate/…"
+tenancy_base_domain = ""
+alarm_email         = "ops@opexos.example"
+ai_provider         = "fake"

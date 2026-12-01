@@ -1,0 +1,11 @@
+**/node_modules
+**/vendor
+**/.env
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/views/*
+backend/composer.local.*
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+.git

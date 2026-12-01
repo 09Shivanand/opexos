@@ -1,0 +1,6 @@
+{"type":"object","required":["patterns","confidence","assumptions","limitations"],"additionalProperties":false,"properties":{
+ "patterns":{"type":"array","items":{"type":"object","required":["pattern_id","rank","explanation","hypotheses"],"additionalProperties":false,"properties":{
+  "pattern_id":{"type":"string","pattern":"^[0-9a-f-]{36}$"},"rank":{"type":"integer","minimum":1},"explanation":{"type":"string","minLength":10,"maxLength":1200},
+  "hypotheses":{"type":"array","items":{"type":"string","maxLength":300}}}}},
+ "confidence":{"enum":["low","medium","high"]},
+ "assumptions":{"type":"array","items":{"type":"string","maxLength":300}},"limitations":{"type":"array","items":{"type":"string","maxLength":300}}}}

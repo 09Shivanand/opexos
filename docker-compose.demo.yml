@@ -1,0 +1,72 @@
+# Single-VM demo deployment (e.g. Oracle Cloud Always Free), layered on docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+#
+# Differences from the local stack:
+#   - production mode (APP_ENV=production, config cached, startup security check passes)
+#   - uploads are virus-scanned by ClamAV (the security check requires it in production)
+#   - the MinIO bucket is created on start (storage-init)
+#   - nothing is published to the internet: the web container is bound to 127.0.0.1 and
+#     public HTTPS comes from a Cloudflare Tunnel (profile "tunnel")
+# Steps: docs/deployment/oracle-free-demo.md
+
+x-demo-env: &demo-env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env (https://your-demo-host)}
+  FRONTEND_URLS: ${PUBLIC_URL}
+  OPEXOS_APP_URL: ${PUBLIC_URL}
+  FILES_VIRUS_SCANNER: clamav
+
+services:
+  web:
+    ports: !override ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+
+  # The minio/minio image is no longer published on Docker Hub; this mirror is multi-arch (amd64 + arm64).
+  minio:
+    image: ${MINIO_IMAGE:-netiedge/minio:RELEASE.2025-01-20T14-49-07Z}
+    ports: !reset []
+
+  clamav:
+    profiles: !reset []
+
+  storage-init:
+    image: opexos/api:local
+    command: ["php", "/opt/ensure-bucket.php"]
+    volumes: ["./docker/php/ensure-bucket.php:/opt/ensure-bucket.php:ro"]
+    environment:
+      AWS_ACCESS_KEY_ID: opexos
+      AWS_SECRET_ACCESS_KEY: opexos-secret
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: opexos
+      AWS_ENDPOINT: http://minio:9000
+    depends_on:
+      minio: { condition: service_started }
+      migrate: { condition: service_completed_successfully }
+
+  migrate:
+    environment:
+      APP_URL: ${PUBLIC_URL}
+      FRONTEND_URLS: ${PUBLIC_URL}
+
+  api:
+    environment: *demo-env
+    depends_on:
+      storage-init: { condition: service_completed_successfully }
+
+  worker:
+    environment: *demo-env
+
+  scheduler:
+    environment: *demo-env
+
+  # Cloudflare Tunnel: public HTTPS without opening any port on the VM.
+  # In the Cloudflare dashboard, point the tunnel's public hostname at http://web:8080.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [web]
+    restart: unless-stopped

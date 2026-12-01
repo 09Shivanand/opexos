@@ -1,0 +1,99 @@
+name: Deploy pilot
+
+# Manual, or on a release tag. Needs: an AWS role trusted for GitHub OIDC (AWS_DEPLOY_ROLE_ARN),
+# the Terraform state backend (TF_BACKEND_HCL, contents of backend.hcl) and variables (TF_VARS,
+# contents of pilot.tfvars) as repository secrets, and a green CI run for the commit.
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: "First deploy: create database roles and database (opexos:db-bootstrap)"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-pilot
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+  TAG: ${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: pilot
+    defaults: { run: { working-directory: infrastructure/terraform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: opentofu/setup-opentofu@v1
+        with: { tofu_version: 1.8.5 }
+      - name: Terraform init
+        run: |
+          echo '${{ secrets.TF_BACKEND_HCL }}' > backend.hcl
+          echo '${{ secrets.TF_VARS }}' > pilot.tfvars
+          tofu init -backend-config=backend.hcl -input=false
+          tofu validate
+
+      # 1. Registries and data stores exist before images are pushed or tasks run.
+      - name: Infrastructure (no service changes yet)
+        run: |
+          tofu apply -input=false -auto-approve -var-file=pilot.tfvars -var image_tag=$TAG \
+            -target=aws_ecr_repository.app -target=aws_db_instance.main -target=aws_elasticache_replication_group.main \
+            -target=aws_s3_bucket.files -target=aws_secretsmanager_secret_version.app
+
+      # 2. Images, tagged with the commit (repositories are immutable).
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Build and push images
+        working-directory: .
+        run: |
+          API=$(cd infrastructure/terraform && tofu output -raw ecr_api)
+          WEB=$(cd infrastructure/terraform && tofu output -raw ecr_web)
+          docker build -f docker/php/Dockerfile -t $API:$TAG .
+          docker build -f docker/nginx/Dockerfile -t $WEB:$TAG .
+          docker push $API:$TAG
+          docker push $WEB:$TAG
+
+      # 3. One-off tasks with the new image: bootstrap (first deploy only), then migrate as the owner role.
+      - name: Register one-off task definitions
+        run: tofu apply -input=false -auto-approve -var-file=pilot.tfvars -var image_tag=$TAG -target=aws_ecs_task_definition.migrate -target=aws_ecs_task_definition.bootstrap -target=aws_ecs_cluster.main
+      - name: Run one-off tasks
+        run: |
+          set -euo pipefail
+          CLUSTER=$(tofu output -raw cluster)
+          NET="awsvpcConfiguration={subnets=[$(tofu output -raw private_subnets)],securityGroups=[$(tofu output -raw app_security_group)],assignPublicIp=DISABLED}"
+          run_task() {
+            ARN=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$1" --network-configuration "$NET" --query 'tasks[0].taskArn' --output text)
+            aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$ARN"
+            CODE=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$ARN" --query 'tasks[0].containers[0].exitCode' --output text)
+            echo "$1 exited with $CODE"
+            [ "$CODE" = "0" ]
+          }
+          if [ "${{ inputs.bootstrap }}" = "true" ]; then run_task "$(tofu output -raw bootstrap_task_definition)"; fi
+          run_task "$(tofu output -raw migrate_task_definition)"
+
+      # 4. Everything else, including the services on the new image (rolling, with circuit breaker).
+      - name: Apply
+        run: tofu apply -input=false -auto-approve -var-file=pilot.tfvars -var image_tag=$TAG
+      - name: Wait for services
+        run: aws ecs wait services-stable --cluster "$(tofu output -raw cluster)" --services api web worker scheduler clamav
+
+      # 5. Smoke: readiness (database, RLS-safe role, cache, Redis) and the release that answers.
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          HOST=$(grep '^domain' pilot.tfvars | cut -d'"' -f2)
+          BODY=$(curl -fsS "https://$HOST/health/ready")
+          echo "$BODY"
+          echo "$BODY" | jq -e '.status == "ready" and .version == env.TAG' > /dev/null

@@ -1,0 +1,348 @@
+{
+  "code": "healthcare",
+  "name": "Healthcare",
+  "version": "1.0.0",
+  "regulated": true,
+  "description": "Hospitals and clinics: patient journeys, service processes and staff time. Studies measure process flow and waiting, never clinical decisions.",
+  "methodologies": [
+    "process",
+    "work_sampling",
+    "time"
+  ],
+  "terminology": {
+    "org_unit": {
+      "one": "Department",
+      "other": "Departments"
+    },
+    "batch": {
+      "one": "Clinic session",
+      "other": "Clinic sessions"
+    },
+    "operator": {
+      "one": "Staff member",
+      "other": "Staff members"
+    },
+    "cycle": {
+      "one": "Patient visit",
+      "other": "Patient visits"
+    },
+    "element": {
+      "one": "Step",
+      "other": "Steps"
+    },
+    "process.process": {
+      "one": "Service",
+      "other": "Services"
+    },
+    "process.sub_process": {
+      "one": "Patient journey",
+      "other": "Patient journeys"
+    },
+    "process.activity": {
+      "one": "Activity",
+      "other": "Activities"
+    }
+  },
+  "org_levels": [
+    {
+      "code": "hospital",
+      "name": "Hospital",
+      "plural": "Hospitals",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "department",
+      "name": "Department",
+      "plural": "Departments",
+      "parents": [
+        "hospital"
+      ]
+    },
+    {
+      "code": "unit",
+      "name": "Unit",
+      "plural": "Units",
+      "parents": [
+        "department"
+      ]
+    }
+  ],
+  "process_levels": [
+    {
+      "code": "process",
+      "name": "Service",
+      "plural": "Services",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "sub_process",
+      "name": "Patient journey",
+      "plural": "Patient journeys",
+      "parents": [
+        "process"
+      ]
+    },
+    {
+      "code": "activity",
+      "name": "Activity",
+      "plural": "Activities",
+      "capturable": true,
+      "parents": [
+        "sub_process"
+      ]
+    }
+  ],
+  "classification_schemes": [
+    {
+      "code": "delay_reason",
+      "name": "Delay reason",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "queue",
+          "label": "Queue at the counter",
+          "semantic": "waiting"
+        },
+        {
+          "code": "documents",
+          "label": "Documents missing",
+          "semantic": "delay"
+        },
+        {
+          "code": "insurance",
+          "label": "Insurance verification",
+          "semantic": "waiting"
+        },
+        {
+          "code": "system",
+          "label": "System slow or down",
+          "semantic": "delay"
+        },
+        {
+          "code": "staff",
+          "label": "Staff not available",
+          "semantic": "waiting"
+        }
+      ]
+    },
+    {
+      "code": "study_type",
+      "name": "Study type",
+      "applies_to": "study",
+      "values": [
+        {
+          "code": "patient_journey",
+          "label": "Patient journey study",
+          "meta": {
+            "method": "process"
+          }
+        },
+        {
+          "code": "registration_time",
+          "label": "Registration time study",
+          "meta": {
+            "method": "time"
+          }
+        },
+        {
+          "code": "staff_sampling",
+          "label": "Staff activity sampling",
+          "meta": {
+            "method": "work_sampling"
+          }
+        }
+      ]
+    },
+    {
+      "code": "sampling_category",
+      "name": "Staff activity",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "patient_care",
+          "label": "Direct patient interaction",
+          "semantic": "work"
+        },
+        {
+          "code": "documentation",
+          "label": "Documentation",
+          "semantic": "documentation"
+        },
+        {
+          "code": "coordination",
+          "label": "Coordination / phone",
+          "semantic": "communication"
+        },
+        {
+          "code": "walking",
+          "label": "Walking",
+          "semantic": "walking"
+        },
+        {
+          "code": "searching",
+          "label": "Searching for items or records",
+          "semantic": "searching"
+        },
+        {
+          "code": "waiting",
+          "label": "Waiting",
+          "semantic": "waiting"
+        },
+        {
+          "code": "idle",
+          "label": "Idle",
+          "semantic": "idle"
+        }
+      ]
+    }
+  ],
+  "process_library": [
+    {
+      "key": "hc.outpatient",
+      "level": "process",
+      "code": "OPD",
+      "name": "Outpatient services",
+      "children": [
+        {
+          "key": "hc.outpatient.registration",
+          "level": "sub_process",
+          "code": "OPD-REG",
+          "name": "Patient registration",
+          "children": [
+            {
+              "key": "hc.outpatient.registration.token",
+              "level": "activity",
+              "code": "REG-01",
+              "name": "Issue token",
+              "value_class": "bva"
+            },
+            {
+              "key": "hc.outpatient.registration.queue",
+              "level": "activity",
+              "code": "REG-02",
+              "name": "Wait for registration counter",
+              "value_class": "nva"
+            },
+            {
+              "key": "hc.outpatient.registration.details",
+              "level": "activity",
+              "code": "REG-03",
+              "name": "Capture patient details",
+              "value_class": "va"
+            },
+            {
+              "key": "hc.outpatient.registration.insurance",
+              "level": "activity",
+              "code": "REG-04",
+              "name": "Verify insurance or payment",
+              "value_class": "bva"
+            },
+            {
+              "key": "hc.outpatient.registration.file",
+              "level": "activity",
+              "code": "REG-05",
+              "name": "Create file and route to department",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "hc.outpatient.consultation",
+          "level": "sub_process",
+          "code": "OPD-CON",
+          "name": "Consultation",
+          "children": [
+            {
+              "key": "hc.outpatient.consultation.triage",
+              "level": "activity",
+              "code": "CON-01",
+              "name": "Triage and vitals",
+              "value_class": "va"
+            },
+            {
+              "key": "hc.outpatient.consultation.wait",
+              "level": "activity",
+              "code": "CON-02",
+              "name": "Wait for doctor",
+              "value_class": "nva"
+            },
+            {
+              "key": "hc.outpatient.consultation.consult",
+              "level": "activity",
+              "code": "CON-03",
+              "name": "Doctor consultation",
+              "value_class": "va"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "custom_fields": [
+    {
+      "entity": "observation",
+      "key": "patient_category",
+      "label": "Patient category",
+      "type": "select",
+      "options": [
+        "New",
+        "Follow-up",
+        "Emergency"
+      ]
+    },
+    {
+      "entity": "org_unit",
+      "key": "service_hours",
+      "label": "Service hours",
+      "type": "text"
+    }
+  ],
+  "kpis": [
+    {
+      "code": "registration_lead_time",
+      "name": "Registration lead time",
+      "unit": "s",
+      "formula": "lead_time",
+      "direction": "lower_is_better",
+      "target": 600,
+      "warning": 900,
+      "critical": 1500,
+      "display_format": "duration",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map",
+      "description": "Arrival at the token desk until the patient is routed to the department."
+    },
+    {
+      "code": "patient_waiting_share",
+      "name": "Patient waiting share",
+      "unit": "%",
+      "formula": "ratio(process_waiting_time, lead_time) * 100",
+      "direction": "lower_is_better",
+      "target": 30,
+      "warning": 50,
+      "critical": 70,
+      "display_format": "number:1",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map"
+    }
+  ],
+  "ai_context": {
+    "domain_notes": "Hospital service processes. Describe flow, waiting and handoffs only. Never make clinical, patient-safety or regulatory compliance judgements; phrase anything that touches them as a potential observation for review by the responsible clinical or quality lead.",
+    "glossary": [
+      {
+        "term": "Token",
+        "meaning": "Queue number issued on arrival."
+      },
+      {
+        "term": "OPD",
+        "meaning": "Outpatient department."
+      }
+    ]
+  }
+}

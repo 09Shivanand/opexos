@@ -1,0 +1,1697 @@
+{
+  "code": "generic",
+  "name": "Generic operations",
+  "version": "1.1.0",
+  "description": "Industry-neutral base applied to every workspace: hierarchy levels, process levels, classification schemes, KPI library and report templates.",
+  "terminology": {
+    "process.process": {
+      "one": "Process",
+      "other": "Processes"
+    },
+    "process.sub_process": {
+      "one": "Sub-process",
+      "other": "Sub-processes"
+    },
+    "process.activity": {
+      "one": "Activity",
+      "other": "Activities"
+    },
+    "process.task": {
+      "one": "Task",
+      "other": "Tasks"
+    },
+    "process.step": {
+      "one": "Step",
+      "other": "Steps"
+    },
+    "element": {
+      "one": "Element",
+      "other": "Elements"
+    },
+    "operator": {
+      "one": "Operator",
+      "other": "Operators"
+    },
+    "batch": {
+      "one": "Batch",
+      "other": "Batches"
+    },
+    "cycle": {
+      "one": "Cycle",
+      "other": "Cycles"
+    }
+  },
+  "org_levels": [
+    {
+      "code": "business_unit",
+      "name": "Business Unit",
+      "plural": "Business Units",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "region",
+      "name": "Region",
+      "plural": "Regions",
+      "root": true,
+      "parents": [
+        "business_unit"
+      ]
+    },
+    {
+      "code": "site",
+      "name": "Site",
+      "plural": "Sites",
+      "root": true,
+      "parents": [
+        "business_unit",
+        "region"
+      ]
+    },
+    {
+      "code": "plant",
+      "name": "Plant",
+      "plural": "Plants",
+      "root": true,
+      "parents": [
+        "site"
+      ]
+    },
+    {
+      "code": "building",
+      "name": "Building",
+      "plural": "Buildings",
+      "parents": [
+        "site",
+        "plant"
+      ]
+    },
+    {
+      "code": "department",
+      "name": "Department",
+      "plural": "Departments",
+      "parents": [
+        "site",
+        "plant",
+        "building"
+      ]
+    },
+    {
+      "code": "area",
+      "name": "Area",
+      "plural": "Areas",
+      "parents": [
+        "plant",
+        "building",
+        "department"
+      ]
+    },
+    {
+      "code": "line",
+      "name": "Line",
+      "plural": "Lines",
+      "parents": [
+        "plant",
+        "department",
+        "area"
+      ]
+    },
+    {
+      "code": "work_center",
+      "name": "Work Center",
+      "plural": "Work Centers",
+      "parents": [
+        "department",
+        "area",
+        "line"
+      ]
+    }
+  ],
+  "process_levels": [
+    {
+      "code": "process",
+      "name": "Process",
+      "plural": "Processes",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "sub_process",
+      "name": "Sub-process",
+      "plural": "Sub-processes",
+      "parents": [
+        "process"
+      ]
+    },
+    {
+      "code": "activity",
+      "name": "Activity",
+      "plural": "Activities",
+      "root": true,
+      "capturable": true,
+      "parents": [
+        "process",
+        "sub_process"
+      ]
+    },
+    {
+      "code": "task",
+      "name": "Task",
+      "plural": "Tasks",
+      "capturable": true,
+      "parents": [
+        "activity"
+      ]
+    },
+    {
+      "code": "step",
+      "name": "Step",
+      "plural": "Steps",
+      "capturable": true,
+      "parents": [
+        "task"
+      ]
+    }
+  ],
+  "classification_schemes": [
+    {
+      "code": "value_class",
+      "name": "Value classification",
+      "applies_to": "observation",
+      "description": "Lean value classification of observed time.",
+      "values": [
+        {
+          "code": "va",
+          "label": "Value adding",
+          "semantic": "value_added",
+          "color": "green",
+          "description": "Transforms the product in a way the customer pays for."
+        },
+        {
+          "code": "bva",
+          "label": "Business value adding",
+          "semantic": "business_value_added",
+          "color": "amber",
+          "description": "Required by regulation, quality or the business, but not by the customer."
+        },
+        {
+          "code": "nva",
+          "label": "Non-value adding",
+          "semantic": "non_value_added",
+          "color": "red",
+          "description": "Waste: removing it would not affect the product."
+        }
+      ]
+    },
+    {
+      "code": "motion",
+      "name": "Motion",
+      "applies_to": "observation",
+      "description": "What the person's body was doing.",
+      "values": [
+        {
+          "code": "walk",
+          "label": "Walk",
+          "semantic": "walking",
+          "icon": "footprints"
+        },
+        {
+          "code": "reach",
+          "label": "Reach",
+          "semantic": "handling",
+          "icon": "hand"
+        },
+        {
+          "code": "bend",
+          "label": "Bend",
+          "semantic": "handling",
+          "icon": "arrow-down"
+        },
+        {
+          "code": "lift",
+          "label": "Lift",
+          "semantic": "handling",
+          "icon": "arrow-up"
+        },
+        {
+          "code": "carry",
+          "label": "Carry",
+          "semantic": "transport",
+          "icon": "package"
+        },
+        {
+          "code": "search",
+          "label": "Search",
+          "semantic": "searching",
+          "icon": "search"
+        },
+        {
+          "code": "handle",
+          "label": "Handle",
+          "semantic": "handling",
+          "icon": "hand"
+        },
+        {
+          "code": "inspect",
+          "label": "Inspect",
+          "semantic": "inspection",
+          "icon": "eye"
+        },
+        {
+          "code": "adjust",
+          "label": "Adjust",
+          "semantic": "setup",
+          "icon": "sliders"
+        },
+        {
+          "code": "clean",
+          "label": "Clean",
+          "semantic": "cleaning",
+          "icon": "sparkles"
+        },
+        {
+          "code": "wait",
+          "label": "Wait",
+          "semantic": "waiting",
+          "icon": "hourglass"
+        },
+        {
+          "code": "document",
+          "label": "Document",
+          "semantic": "documentation",
+          "icon": "file-text"
+        },
+        {
+          "code": "communicate",
+          "label": "Communicate",
+          "semantic": "communication",
+          "icon": "message-circle"
+        },
+        {
+          "code": "other",
+          "label": "Other",
+          "semantic": "other",
+          "icon": "circle"
+        }
+      ]
+    },
+    {
+      "code": "delay_reason",
+      "name": "Delay reason",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "material",
+          "label": "Waiting for material",
+          "semantic": "waiting"
+        },
+        {
+          "code": "approval",
+          "label": "Waiting for approval",
+          "semantic": "waiting"
+        },
+        {
+          "code": "equipment",
+          "label": "Equipment problem",
+          "semantic": "delay"
+        },
+        {
+          "code": "information",
+          "label": "Missing information",
+          "semantic": "delay"
+        },
+        {
+          "code": "people",
+          "label": "Waiting for a person",
+          "semantic": "waiting"
+        },
+        {
+          "code": "other",
+          "label": "Other",
+          "semantic": "delay"
+        },
+        {
+          "code": "material_shortage",
+          "label": "Material shortage",
+          "semantic": "waiting"
+        },
+        {
+          "code": "equipment_downtime",
+          "label": "Equipment downtime",
+          "semantic": "delay"
+        },
+        {
+          "code": "quality_issue",
+          "label": "Quality issue",
+          "semantic": "rework"
+        },
+        {
+          "code": "changeover",
+          "label": "Changeover",
+          "semantic": "setup"
+        }
+      ]
+    },
+    {
+      "code": "observation_type",
+      "name": "Observation type",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "work",
+          "label": "Work element",
+          "semantic": "work"
+        },
+        {
+          "code": "delay",
+          "label": "Delay",
+          "semantic": "delay"
+        },
+        {
+          "code": "interruption",
+          "label": "Interruption",
+          "semantic": "delay"
+        },
+        {
+          "code": "setup",
+          "label": "Setup",
+          "semantic": "setup"
+        },
+        {
+          "code": "cleaning",
+          "label": "Cleaning",
+          "semantic": "cleaning"
+        },
+        {
+          "code": "changeover",
+          "label": "Changeover",
+          "semantic": "setup"
+        },
+        {
+          "code": "inspection",
+          "label": "Inspection",
+          "semantic": "inspection"
+        },
+        {
+          "code": "documentation",
+          "label": "Documentation",
+          "semantic": "documentation"
+        },
+        {
+          "code": "handling",
+          "label": "Material handling",
+          "semantic": "handling"
+        },
+        {
+          "code": "walking",
+          "label": "Walking",
+          "semantic": "walking"
+        },
+        {
+          "code": "waiting",
+          "label": "Waiting",
+          "semantic": "waiting"
+        }
+      ]
+    },
+    {
+      "code": "sampling_category",
+      "name": "Work-sampling category",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "working",
+          "label": "Working",
+          "semantic": "work"
+        },
+        {
+          "code": "walking",
+          "label": "Walking",
+          "semantic": "walking"
+        },
+        {
+          "code": "waiting",
+          "label": "Waiting",
+          "semantic": "waiting"
+        },
+        {
+          "code": "searching",
+          "label": "Searching",
+          "semantic": "searching"
+        },
+        {
+          "code": "talking",
+          "label": "Communicating",
+          "semantic": "communication"
+        },
+        {
+          "code": "documenting",
+          "label": "Documenting",
+          "semantic": "documentation"
+        },
+        {
+          "code": "idle",
+          "label": "Idle / absent",
+          "semantic": "idle"
+        }
+      ]
+    },
+    {
+      "code": "study_type",
+      "name": "Study type",
+      "applies_to": "study",
+      "values": [
+        {
+          "code": "time",
+          "label": "Time study",
+          "meta": {
+            "method": "time"
+          }
+        },
+        {
+          "code": "motion",
+          "label": "Motion study",
+          "meta": {
+            "method": "motion"
+          }
+        },
+        {
+          "code": "time_motion",
+          "label": "Time & motion study",
+          "meta": {
+            "method": "time_motion"
+          }
+        },
+        {
+          "code": "work_sampling",
+          "label": "Work sampling",
+          "meta": {
+            "method": "work_sampling"
+          }
+        },
+        {
+          "code": "process",
+          "label": "Process study",
+          "meta": {
+            "method": "process"
+          }
+        },
+        {
+          "code": "smed",
+          "label": "SMED / setup reduction",
+          "meta": {
+            "method": "smed"
+          }
+        },
+        {
+          "code": "line_balancing",
+          "label": "Line balancing & takt",
+          "meta": {
+            "method": "line_balancing"
+          }
+        }
+      ]
+    },
+    {
+      "code": "finding_category",
+      "name": "Finding category",
+      "applies_to": "finding",
+      "values": [
+        {
+          "code": "waste",
+          "label": "Waste"
+        },
+        {
+          "code": "variation",
+          "label": "Variation"
+        },
+        {
+          "code": "bottleneck",
+          "label": "Bottleneck"
+        },
+        {
+          "code": "safety",
+          "label": "Safety"
+        },
+        {
+          "code": "quality",
+          "label": "Quality"
+        },
+        {
+          "code": "ergonomics",
+          "label": "Ergonomics"
+        },
+        {
+          "code": "standard_work",
+          "label": "Standard work"
+        },
+        {
+          "code": "productivity",
+          "label": "Productivity"
+        },
+        {
+          "code": "cost",
+          "label": "Cost"
+        },
+        {
+          "code": "capacity",
+          "label": "Capacity"
+        },
+        {
+          "code": "flow",
+          "label": "Flow"
+        },
+        {
+          "code": "waiting",
+          "label": "Waiting"
+        },
+        {
+          "code": "material",
+          "label": "Material"
+        },
+        {
+          "code": "equipment",
+          "label": "Equipment"
+        },
+        {
+          "code": "workforce",
+          "label": "Workforce"
+        },
+        {
+          "code": "process",
+          "label": "Process"
+        },
+        {
+          "code": "compliance",
+          "label": "Compliance"
+        }
+      ]
+    },
+    {
+      "code": "severity",
+      "name": "Severity",
+      "applies_to": "finding",
+      "values": [
+        {
+          "code": "low",
+          "label": "Low",
+          "semantic": "low"
+        },
+        {
+          "code": "medium",
+          "label": "Medium",
+          "semantic": "medium"
+        },
+        {
+          "code": "high",
+          "label": "High",
+          "semantic": "high"
+        },
+        {
+          "code": "critical",
+          "label": "Critical",
+          "semantic": "critical"
+        }
+      ]
+    },
+    {
+      "code": "equipment_type",
+      "name": "Equipment type",
+      "applies_to": "equipment",
+      "values": [
+        {
+          "code": "machine",
+          "label": "Machine"
+        },
+        {
+          "code": "vessel",
+          "label": "Vessel"
+        },
+        {
+          "code": "handling",
+          "label": "Material handling"
+        },
+        {
+          "code": "tool",
+          "label": "Tool"
+        },
+        {
+          "code": "instrument",
+          "label": "Instrument"
+        }
+      ]
+    },
+    {
+      "code": "skill_level",
+      "name": "Skill level",
+      "applies_to": "operator",
+      "values": [
+        {
+          "code": "trainee",
+          "label": "Trainee"
+        },
+        {
+          "code": "qualified",
+          "label": "Qualified"
+        },
+        {
+          "code": "expert",
+          "label": "Expert"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_category",
+      "name": "Recommendation category",
+      "applies_to": "recommendation",
+      "values": [
+        {
+          "code": "eliminate",
+          "label": "Eliminate"
+        },
+        {
+          "code": "combine",
+          "label": "Combine"
+        },
+        {
+          "code": "rearrange",
+          "label": "Rearrange / resequence"
+        },
+        {
+          "code": "simplify",
+          "label": "Simplify"
+        },
+        {
+          "code": "standardise",
+          "label": "Standardise"
+        },
+        {
+          "code": "point_of_use",
+          "label": "Point of use"
+        },
+        {
+          "code": "layout",
+          "label": "Layout"
+        },
+        {
+          "code": "automate",
+          "label": "Automate / mistake-proof"
+        },
+        {
+          "code": "training",
+          "label": "Training"
+        },
+        {
+          "code": "maintenance",
+          "label": "Maintenance"
+        },
+        {
+          "code": "scheduling",
+          "label": "Planning and scheduling"
+        },
+        {
+          "code": "setup_reduction",
+          "label": "Setup reduction (SMED)"
+        },
+        {
+          "code": "rebalance",
+          "label": "Rebalance work"
+        }
+      ]
+    }
+  ],
+  "kpis": [
+    {
+      "code": "avg_cycle_time",
+      "name": "Average cycle time",
+      "unit": "s",
+      "formula": "cycle_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "description": "All elements of one cycle added up, averaged over complete cycles.",
+      "methodologies": [
+        "time",
+        "time_motion",
+        "line_balancing"
+      ]
+    },
+    {
+      "code": "cycle_time_variation",
+      "name": "Cycle time variation",
+      "unit": "%",
+      "formula": "ratio(stddev(cycle_times), avg(cycle_times)) * 100",
+      "direction": "lower_is_better",
+      "warning": 15,
+      "critical": 25,
+      "display_format": "number:1",
+      "description": "Coefficient of variation of cycle times. High values mean an unstable method.",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ]
+    },
+    {
+      "code": "touch_time",
+      "name": "Touch time per cycle",
+      "unit": "s",
+      "formula": "touch_time",
+      "direction": "higher_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ]
+    },
+    {
+      "code": "value_added_share",
+      "name": "Value-added share",
+      "unit": "%",
+      "formula": "ratio(va_time, observed_time) * 100",
+      "direction": "higher_is_better",
+      "target": 60,
+      "warning": 45,
+      "critical": 30,
+      "display_format": "number:1",
+      "methodologies": [
+        "time",
+        "motion",
+        "time_motion",
+        "process"
+      ]
+    },
+    {
+      "code": "non_value_added_time",
+      "name": "Non-value-added time",
+      "unit": "s",
+      "formula": "nva_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "motion",
+        "time_motion",
+        "process",
+        "smed"
+      ]
+    },
+    {
+      "code": "waiting_share",
+      "name": "Waiting share",
+      "unit": "%",
+      "formula": "ratio(wait_time, observed_time) * 100",
+      "direction": "lower_is_better",
+      "target": 5,
+      "warning": 10,
+      "critical": 20,
+      "display_format": "number:1",
+      "methodologies": [
+        "time",
+        "motion",
+        "time_motion",
+        "smed"
+      ]
+    },
+    {
+      "code": "operator_utilisation",
+      "name": "Operator utilisation",
+      "unit": "%",
+      "formula": "ratio(observed_time - wait_time - idle_time, observed_time) * 100",
+      "direction": "higher_is_better",
+      "target": 85,
+      "warning": 75,
+      "critical": 60,
+      "display_format": "number:1",
+      "methodologies": [
+        "time",
+        "motion",
+        "time_motion"
+      ]
+    },
+    {
+      "code": "throughput",
+      "name": "Throughput",
+      "unit": "units/h",
+      "formula": "ratio(quantity, process_duration / 3600)",
+      "direction": "higher_is_better",
+      "display_format": "number:1",
+      "methodologies": [
+        "time",
+        "time_motion",
+        "process"
+      ]
+    },
+    {
+      "code": "batch_duration",
+      "name": "Average batch duration",
+      "unit": "s",
+      "formula": "batch_duration",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion",
+        "process"
+      ]
+    },
+    {
+      "code": "process_duration",
+      "name": "Observed process duration",
+      "unit": "s",
+      "formula": "process_duration",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion",
+        "process"
+      ]
+    },
+    {
+      "code": "working_share",
+      "name": "Working share (sampling)",
+      "unit": "%",
+      "formula": "working_share * 100",
+      "direction": "higher_is_better",
+      "target": 80,
+      "warning": 65,
+      "critical": 50,
+      "display_format": "number:1",
+      "methodologies": [
+        "work_sampling"
+      ],
+      "data_source": "sampling"
+    },
+    {
+      "code": "median_cycle_time",
+      "name": "Median cycle time",
+      "unit": "s",
+      "formula": "median_cycle_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ],
+      "description": "Middle value of complete cycle times; less affected by a few long cycles than the average."
+    },
+    {
+      "code": "standard_time_total",
+      "name": "Standard time per cycle",
+      "unit": "s",
+      "formula": "standard_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion",
+        "line_balancing"
+      ],
+      "description": "Sum of the published standard times of the observed elements."
+    },
+    {
+      "code": "walking_share",
+      "name": "Walking and transport share",
+      "unit": "%",
+      "formula": "ratio(walk_time, observed_time) * 100",
+      "direction": "lower_is_better",
+      "warning": 10,
+      "critical": 20,
+      "display_format": "number:1",
+      "methodologies": [
+        "motion",
+        "time_motion"
+      ]
+    },
+    {
+      "code": "searching_share",
+      "name": "Searching share",
+      "unit": "%",
+      "formula": "ratio(search_time, observed_time) * 100",
+      "direction": "lower_is_better",
+      "warning": 5,
+      "critical": 10,
+      "display_format": "number:1",
+      "methodologies": [
+        "motion",
+        "time_motion"
+      ]
+    },
+    {
+      "code": "distance_per_cycle",
+      "name": "Distance per cycle",
+      "unit": "m",
+      "formula": "distance_per_cycle",
+      "direction": "lower_is_better",
+      "display_format": "number:1",
+      "methodologies": [
+        "motion",
+        "time_motion"
+      ]
+    },
+    {
+      "code": "productive_share",
+      "name": "Productive share",
+      "unit": "%",
+      "formula": "productive_share * 100",
+      "direction": "higher_is_better",
+      "target": 75,
+      "warning": 60,
+      "critical": 45,
+      "display_format": "number:1",
+      "methodologies": [
+        "work_sampling"
+      ],
+      "data_source": "sampling"
+    },
+    {
+      "code": "support_share",
+      "name": "Support share",
+      "unit": "%",
+      "formula": "support_share * 100",
+      "direction": "lower_is_better",
+      "display_format": "number:1",
+      "methodologies": [
+        "work_sampling"
+      ],
+      "data_source": "sampling",
+      "description": "Documentation, setup, inspection, communication, walking and transport."
+    },
+    {
+      "code": "idle_share",
+      "name": "Idle share",
+      "unit": "%",
+      "formula": "idle_share * 100",
+      "direction": "lower_is_better",
+      "warning": 10,
+      "critical": 20,
+      "display_format": "number:1",
+      "methodologies": [
+        "work_sampling"
+      ],
+      "data_source": "sampling"
+    },
+    {
+      "code": "sampled_waiting_share",
+      "name": "Waiting share (sampling)",
+      "unit": "%",
+      "formula": "sampled_waiting_share * 100",
+      "direction": "lower_is_better",
+      "warning": 10,
+      "critical": 20,
+      "display_format": "number:1",
+      "methodologies": [
+        "work_sampling"
+      ],
+      "data_source": "sampling"
+    },
+    {
+      "code": "sampled_utilisation",
+      "name": "Utilisation (sampling)",
+      "unit": "%",
+      "formula": "utilisation * 100",
+      "direction": "higher_is_better",
+      "target": 85,
+      "warning": 70,
+      "critical": 55,
+      "display_format": "number:1",
+      "methodologies": [
+        "work_sampling"
+      ],
+      "data_source": "sampling"
+    },
+    {
+      "code": "lead_time",
+      "name": "Lead time",
+      "unit": "s",
+      "formula": "lead_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map",
+      "description": "First step start to last step end, averaged over cases."
+    },
+    {
+      "code": "processing_time",
+      "name": "Processing time",
+      "unit": "s",
+      "formula": "processing_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map"
+    },
+    {
+      "code": "process_waiting_time",
+      "name": "Waiting time per case",
+      "unit": "s",
+      "formula": "process_waiting_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map"
+    },
+    {
+      "code": "handoff_count",
+      "name": "Handoffs per case",
+      "unit": "",
+      "formula": "handoff_count",
+      "direction": "lower_is_better",
+      "display_format": "number:1",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map"
+    },
+    {
+      "code": "rework_count",
+      "name": "Rework per case",
+      "unit": "",
+      "formula": "rework_count",
+      "direction": "lower_is_better",
+      "warning": 0.5,
+      "critical": 1,
+      "display_format": "number:2",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map"
+    },
+    {
+      "code": "process_efficiency",
+      "name": "Process efficiency",
+      "unit": "%",
+      "formula": "process_efficiency * 100",
+      "direction": "higher_is_better",
+      "target": 50,
+      "warning": 25,
+      "critical": 10,
+      "display_format": "number:1",
+      "methodologies": [
+        "process"
+      ],
+      "data_source": "process_map",
+      "description": "Processing time as a share of lead time."
+    },
+    {
+      "code": "changeover_time",
+      "name": "Changeover time",
+      "unit": "s",
+      "formula": "changeover_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "smed"
+      ],
+      "description": "Average time from last good part of one run to first good part of the next, all setup elements added up."
+    },
+    {
+      "code": "internal_setup_time",
+      "name": "Internal setup time",
+      "unit": "s",
+      "formula": "internal_setup_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "smed"
+      ],
+      "description": "Time per changeover with the machine stopped. Elements not yet classified count as internal."
+    },
+    {
+      "code": "external_setup_time",
+      "name": "External setup time",
+      "unit": "s",
+      "formula": "external_setup_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "smed"
+      ],
+      "description": "Time per changeover done while the machine still runs."
+    },
+    {
+      "code": "proposed_changeover_time",
+      "name": "Proposed internal setup time",
+      "unit": "s",
+      "formula": "proposed_internal_setup_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "smed"
+      ],
+      "description": "Machine-stopped time per changeover once the planned convert, eliminate and reduce actions are in place."
+    },
+    {
+      "code": "changeover_reduction",
+      "name": "Planned internal time reduction",
+      "unit": "%",
+      "formula": "internal_reduction_share * 100",
+      "direction": "higher_is_better",
+      "target": 50,
+      "warning": 25,
+      "critical": 10,
+      "display_format": "number:1",
+      "methodologies": [
+        "smed"
+      ],
+      "description": "Share of today's internal time the SMED plan removes."
+    },
+    {
+      "code": "takt_time",
+      "name": "Takt time",
+      "unit": "s",
+      "formula": "takt_time",
+      "direction": "target_band",
+      "display_format": "duration",
+      "methodologies": [
+        "line_balancing"
+      ],
+      "description": "Available time divided by demand: the pace the customer needs."
+    },
+    {
+      "code": "line_cycle_time",
+      "name": "Line cycle time",
+      "unit": "s",
+      "formula": "line_cycle_time",
+      "direction": "lower_is_better",
+      "display_format": "duration",
+      "methodologies": [
+        "line_balancing"
+      ],
+      "description": "The largest station load: the line cannot run faster than its slowest station."
+    },
+    {
+      "code": "balance_efficiency",
+      "name": "Balance efficiency",
+      "unit": "%",
+      "formula": "balance_efficiency * 100",
+      "direction": "higher_is_better",
+      "target": 90,
+      "warning": 80,
+      "critical": 70,
+      "display_format": "number:1",
+      "methodologies": [
+        "line_balancing"
+      ],
+      "description": "Work content divided by stations × line cycle time; 100 % means every station is equally loaded."
+    },
+    {
+      "code": "station_count",
+      "name": "Stations",
+      "unit": "",
+      "formula": "station_count",
+      "direction": "lower_is_better",
+      "display_format": "number:0",
+      "methodologies": [
+        "line_balancing"
+      ],
+      "description": "Stations with work assigned today."
+    },
+    {
+      "code": "theoretical_min_stations",
+      "name": "Theoretical minimum stations",
+      "unit": "",
+      "formula": "min_station_count",
+      "direction": "lower_is_better",
+      "display_format": "number:0",
+      "methodologies": [
+        "line_balancing"
+      ],
+      "description": "Work content divided by takt, rounded up: no balance can use fewer stations."
+    },
+    {
+      "code": "line_capacity_per_hour",
+      "name": "Line capacity",
+      "unit": "per h",
+      "formula": "line_capacity_per_hour",
+      "direction": "higher_is_better",
+      "display_format": "number:1",
+      "methodologies": [
+        "line_balancing"
+      ],
+      "description": "Units per hour the bottleneck station allows."
+    }
+  ],
+  "report_templates": [
+    {
+      "code": "study_report",
+      "name": "Study report",
+      "scope": "study",
+      "description": "Full report for one study: method, statistics, standard time, motion and value analysis, KPIs, approved findings and the action plan.",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "executive_summary"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "study_team"
+        },
+        {
+          "type": "data_collection"
+        },
+        {
+          "type": "sample_summary"
+        },
+        {
+          "type": "time_statistics"
+        },
+        {
+          "type": "standard_time"
+        },
+        {
+          "type": "motion_analysis"
+        },
+        {
+          "type": "value_analysis"
+        },
+        {
+          "type": "delay_analysis"
+        },
+        {
+          "type": "bottlenecks"
+        },
+        {
+          "type": "work_sampling"
+        },
+        {
+          "type": "kpis"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "recommendations"
+        },
+        {
+          "type": "action_plan"
+        },
+        {
+          "type": "opportunities"
+        },
+        {
+          "type": "conclusion"
+        },
+        {
+          "type": "appendix"
+        }
+      ]
+    },
+    {
+      "code": "executive_summary",
+      "name": "Executive summary",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "executive_summary"
+        },
+        {
+          "type": "kpis"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "action_plan"
+        }
+      ]
+    },
+    {
+      "code": "time_study_report",
+      "name": "Time study report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "sample_summary"
+        },
+        {
+          "type": "time_statistics"
+        },
+        {
+          "type": "standard_time"
+        },
+        {
+          "type": "appendix"
+        }
+      ]
+    },
+    {
+      "code": "motion_study_report",
+      "name": "Motion study report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "motion_analysis"
+        },
+        {
+          "type": "value_analysis"
+        },
+        {
+          "type": "delay_analysis"
+        }
+      ]
+    },
+    {
+      "code": "work_sampling_report",
+      "name": "Work sampling report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "work_sampling"
+        },
+        {
+          "type": "kpis"
+        }
+      ]
+    },
+    {
+      "code": "observation_report",
+      "name": "Observation report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "sample_summary"
+        },
+        {
+          "type": "observation_log"
+        }
+      ]
+    },
+    {
+      "code": "kpi_report",
+      "name": "KPI report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "kpis"
+        }
+      ]
+    },
+    {
+      "code": "findings_report",
+      "name": "Findings report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "code": "recommendation_report",
+      "name": "Recommendation report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "recommendations"
+        }
+      ]
+    },
+    {
+      "code": "action_plan",
+      "name": "Action plan",
+      "scope": "project",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "project_overview"
+        },
+        {
+          "type": "action_plan"
+        },
+        {
+          "type": "benefits"
+        }
+      ]
+    },
+    {
+      "code": "project_report",
+      "name": "Project report",
+      "scope": "project",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "executive_summary"
+        },
+        {
+          "type": "project_overview"
+        },
+        {
+          "type": "kpis"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "recommendations"
+        },
+        {
+          "type": "action_plan"
+        },
+        {
+          "type": "opportunities"
+        },
+        {
+          "type": "benefits"
+        }
+      ]
+    },
+    {
+      "code": "process_study_report",
+      "name": "Process Study Report",
+      "scope": "study",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "executive_summary"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "study_team"
+        },
+        {
+          "type": "data_collection"
+        },
+        {
+          "type": "process_flow"
+        },
+        {
+          "type": "kpis"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "recommendations"
+        },
+        {
+          "type": "action_plan"
+        },
+        {
+          "type": "opportunities"
+        },
+        {
+          "type": "conclusion"
+        },
+        {
+          "type": "appendix"
+        }
+      ]
+    },
+    {
+      "code": "smed_report",
+      "name": "SMED / changeover report",
+      "scope": "study",
+      "description": "Changeover as observed, internal versus external work, the conversion plan and the machine time it frees.",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "executive_summary"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "study_team"
+        },
+        {
+          "type": "data_collection"
+        },
+        {
+          "type": "changeover_analysis"
+        },
+        {
+          "type": "time_statistics"
+        },
+        {
+          "type": "kpis"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "recommendations"
+        },
+        {
+          "type": "action_plan"
+        },
+        {
+          "type": "opportunities"
+        },
+        {
+          "type": "conclusion"
+        },
+        {
+          "type": "appendix"
+        }
+      ]
+    },
+    {
+      "code": "line_balance_report",
+      "name": "Line balance report",
+      "scope": "study",
+      "description": "Takt, station loads (yamazumi), the bottleneck and the proposed balance.",
+      "sections": [
+        {
+          "type": "cover"
+        },
+        {
+          "type": "executive_summary"
+        },
+        {
+          "type": "scope_methodology"
+        },
+        {
+          "type": "study_team"
+        },
+        {
+          "type": "data_collection"
+        },
+        {
+          "type": "line_balance"
+        },
+        {
+          "type": "standard_time"
+        },
+        {
+          "type": "kpis"
+        },
+        {
+          "type": "findings"
+        },
+        {
+          "type": "recommendations"
+        },
+        {
+          "type": "action_plan"
+        },
+        {
+          "type": "opportunities"
+        },
+        {
+          "type": "conclusion"
+        },
+        {
+          "type": "appendix"
+        }
+      ]
+    }
+  ],
+  "ai_context": {
+    "domain_notes": "Industrial engineering study. Value classes: VA = value adding, BVA = business value adding, NVA = non-value adding (waste). Standard time = observed time × rating / 100 × (1 + allowance).",
+    "glossary": [
+      {
+        "term": "Cycle",
+        "meaning": "One repetition of the whole job (every element once)."
+      },
+      {
+        "term": "Element",
+        "meaning": "A distinct, timed part of the job."
+      },
+      {
+        "term": "Changeover",
+        "meaning": "All work from the last good unit of one run to the first good unit of the next."
+      },
+      {
+        "term": "Internal setup",
+        "meaning": "Setup work that can only be done with the machine stopped."
+      },
+      {
+        "term": "External setup",
+        "meaning": "Setup work done while the machine is still running."
+      },
+      {
+        "term": "Takt time",
+        "meaning": "Available working time divided by customer demand."
+      },
+      {
+        "term": "Station load",
+        "meaning": "Sum of the task times assigned to one station; the largest load sets the line's cycle time."
+      }
+    ]
+  },
+  "methodologies": [
+    "time",
+    "motion",
+    "time_motion",
+    "work_sampling",
+    "process",
+    "smed",
+    "line_balancing"
+  ]
+}

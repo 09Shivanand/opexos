@@ -1,0 +1,379 @@
+{
+  "code": "automotive",
+  "name": "Automotive / discrete manufacturing",
+  "version": "1.2.0",
+  "description": "Vehicle plant: press shop, body shop, paint shop, assembly and inspection with station-level operations and elements.",
+  "terminology": {
+    "process.activity": {
+      "one": "Operation",
+      "other": "Operations"
+    },
+    "process.task": {
+      "one": "Element",
+      "other": "Elements"
+    },
+    "batch": {
+      "one": "Production lot",
+      "other": "Production lots"
+    }
+  },
+  "org_levels": [
+    {
+      "code": "plant",
+      "name": "Plant",
+      "plural": "Plants",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "shop",
+      "name": "Shop",
+      "plural": "Shops",
+      "parents": [
+        "plant"
+      ]
+    },
+    {
+      "code": "line",
+      "name": "Line",
+      "plural": "Lines",
+      "parents": [
+        "shop"
+      ]
+    },
+    {
+      "code": "station",
+      "name": "Station",
+      "plural": "Stations",
+      "parents": [
+        "line"
+      ]
+    }
+  ],
+  "process_levels": [
+    {
+      "code": "process",
+      "name": "Process",
+      "plural": "Processes",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "activity",
+      "name": "Operation",
+      "plural": "Operations",
+      "capturable": true,
+      "parents": [
+        "process"
+      ]
+    },
+    {
+      "code": "task",
+      "name": "Element",
+      "plural": "Elements",
+      "capturable": true,
+      "parents": [
+        "activity"
+      ]
+    }
+  ],
+  "classification_schemes": [
+    {
+      "code": "delay_reason",
+      "name": "Delay reason",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "parts",
+          "label": "Waiting for line-side parts",
+          "semantic": "waiting"
+        },
+        {
+          "code": "andon",
+          "label": "Andon stop",
+          "semantic": "delay"
+        },
+        {
+          "code": "quality_hold",
+          "label": "Quality hold",
+          "semantic": "delay"
+        },
+        {
+          "code": "tool_fault",
+          "label": "Tool fault",
+          "semantic": "delay"
+        },
+        {
+          "code": "upstream",
+          "label": "Starved by upstream station",
+          "semantic": "waiting"
+        }
+      ]
+    },
+    {
+      "code": "study_type",
+      "name": "Study type",
+      "applies_to": "study",
+      "values": [
+        {
+          "code": "station_cycle",
+          "label": "Station cycle study",
+          "meta": {
+            "method": "time_motion"
+          }
+        },
+        {
+          "code": "line_balance",
+          "label": "Line balance study",
+          "meta": {
+            "method": "line_balancing"
+          }
+        },
+        {
+          "code": "die_change",
+          "label": "Die change (SMED) study",
+          "meta": {
+            "method": "smed"
+          }
+        },
+        {
+          "code": "team_sampling",
+          "label": "Team work sampling",
+          "meta": {
+            "method": "work_sampling"
+          }
+        },
+        {
+          "code": "press_oee",
+          "label": "Press line OEE",
+          "meta": {
+            "method": "oee"
+          }
+        }
+      ]
+    }
+  ],
+  "process_library": [
+    {
+      "key": "auto.press",
+      "level": "process",
+      "code": "PRS",
+      "name": "Press shop",
+      "children": [
+        {
+          "key": "auto.press.die_change",
+          "level": "activity",
+          "code": "PRS-DC",
+          "name": "Die change",
+          "value_class": "nva"
+        },
+        {
+          "key": "auto.press.run",
+          "level": "activity",
+          "code": "PRS-RUN",
+          "name": "Stamping run",
+          "value_class": "va"
+        }
+      ]
+    },
+    {
+      "key": "auto.body",
+      "level": "process",
+      "code": "BDY",
+      "name": "Body shop",
+      "children": [
+        {
+          "key": "auto.body.weld",
+          "level": "activity",
+          "code": "BDY-01",
+          "name": "Body-in-white welding",
+          "value_class": "va"
+        }
+      ]
+    },
+    {
+      "key": "auto.paint",
+      "level": "process",
+      "code": "PNT",
+      "name": "Paint shop",
+      "children": [
+        {
+          "key": "auto.paint.prep",
+          "level": "activity",
+          "code": "PNT-01",
+          "name": "Surface preparation",
+          "value_class": "va"
+        }
+      ]
+    },
+    {
+      "key": "auto.assembly",
+      "level": "process",
+      "code": "ASM",
+      "name": "Trim and final assembly",
+      "children": [
+        {
+          "key": "auto.assembly.door",
+          "level": "activity",
+          "code": "T1-05",
+          "name": "Door fitment (station 05)",
+          "children": [
+            {
+              "key": "auto.assembly.door.pick",
+              "level": "task",
+              "code": "T1-05-01",
+              "name": "Walk to rack and pick door",
+              "value_class": "nva"
+            },
+            {
+              "key": "auto.assembly.door.position",
+              "level": "task",
+              "code": "T1-05-02",
+              "name": "Position door on hinges",
+              "value_class": "va"
+            },
+            {
+              "key": "auto.assembly.door.bolts",
+              "level": "task",
+              "code": "T1-05-03",
+              "name": "Fit hinge bolts",
+              "value_class": "va"
+            },
+            {
+              "key": "auto.assembly.door.torque",
+              "level": "task",
+              "code": "T1-05-04",
+              "name": "Torque bolts",
+              "value_class": "va"
+            },
+            {
+              "key": "auto.assembly.door.gap",
+              "level": "task",
+              "code": "T1-05-05",
+              "name": "Check gap and flush",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "auto.assembly.harness",
+          "level": "activity",
+          "code": "T1-06",
+          "name": "Wiring harness (station 06)",
+          "children": [
+            {
+              "key": "auto.assembly.harness.pick",
+              "level": "task",
+              "code": "T1-06-01",
+              "name": "Pick harness from kit",
+              "value_class": "nva"
+            },
+            {
+              "key": "auto.assembly.harness.route",
+              "level": "task",
+              "code": "T1-06-02",
+              "name": "Route harness",
+              "value_class": "va"
+            },
+            {
+              "key": "auto.assembly.harness.connect",
+              "level": "task",
+              "code": "T1-06-03",
+              "name": "Connect and clip",
+              "value_class": "va"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "auto.inspection",
+      "level": "process",
+      "code": "INS",
+      "name": "Final inspection",
+      "children": [
+        {
+          "key": "auto.inspection.check",
+          "level": "activity",
+          "code": "INS-01",
+          "name": "Final vehicle check",
+          "value_class": "bva"
+        }
+      ]
+    }
+  ],
+  "custom_fields": [
+    {
+      "entity": "batch",
+      "key": "model",
+      "label": "Model",
+      "type": "text"
+    },
+    {
+      "entity": "batch",
+      "key": "variant",
+      "label": "Variant",
+      "type": "text"
+    },
+    {
+      "entity": "org_unit",
+      "key": "takt_time_s",
+      "label": "Takt time",
+      "type": "decimal",
+      "unit": "s",
+      "min": 0,
+      "help": "Customer demand rate for this station or line."
+    },
+    {
+      "entity": "observation",
+      "key": "vehicle_variant",
+      "label": "Vehicle variant",
+      "type": "select",
+      "options": [
+        "Base",
+        "Mid",
+        "Top"
+      ]
+    }
+  ],
+  "kpis": [
+    {
+      "code": "station_cycle_time",
+      "name": "Station cycle time",
+      "unit": "s",
+      "formula": "cycle_time",
+      "direction": "lower_is_better",
+      "target": 60,
+      "warning": 66,
+      "critical": 72,
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ]
+    }
+  ],
+  "ai_context": {
+    "domain_notes": "Paced assembly line. Station cycle time must stay under takt. Walking and reaching for parts are classic waste; point-of-use presentation and kitting are typical countermeasures.",
+    "glossary": [
+      {
+        "term": "Takt",
+        "meaning": "Available time divided by customer demand."
+      },
+      {
+        "term": "Andon",
+        "meaning": "Signal to stop the line for a problem."
+      }
+    ]
+  },
+  "methodologies": [
+    "time",
+    "motion",
+    "time_motion",
+    "work_sampling",
+    "process",
+    "line_balancing",
+    "smed",
+    "oee"
+  ]
+}

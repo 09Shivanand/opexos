@@ -1,0 +1,89 @@
+# Render Blueprint — free demo: one web service (docker/render/Dockerfile) + free Key Value (Redis).
+# Postgres and file storage are on Supabase (docker/render/supabase-setup.sql).
+# Steps: docs/deployment/render-supabase-free-demo.md
+#
+# Values marked `sync: false` are asked for in the Render dashboard when the Blueprint is created.
+services:
+  - type: web
+    name: opexos-demo
+    runtime: docker
+    plan: free
+    region: frankfurt # pick the region closest to your Supabase project
+    dockerfilePath: ./docker/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: OpExOS
+      # "staging": production behaviour, but the startup check only WARNS about the missing
+      # virus scanner (ClamAV needs ~1.5 GB RAM; the free instance has 512 MB). Demo data only.
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY # base64:… — generate: echo "base64:$(openssl rand -base64 32)"
+        sync: false
+      # APP_URL / FRONTEND_URLS / OPEXOS_APP_URL default to Render's https://<name>.onrender.com
+      # (RENDER_EXTERNAL_URL). Set them only for a custom domain.
+      - key: LOG_CHANNEL
+        value: json
+      - key: SECURITY_CHECK
+        value: "true"
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: SESSION_DRIVER
+        value: array
+
+      # Supabase Postgres through the Supavisor pooler, SESSION mode (port 5432). Render cannot reach
+      # Supabase's direct (IPv6-only) host. User = opexos_app.<project-ref>.
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST # e.g. aws-0-eu-central-1.pooler.supabase.com
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        value: postgres
+      - key: DB_USERNAME # opexos_app.<project-ref>
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+
+      # Render Key Value: cache + queue.
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: opexos-redis
+          property: connectionString
+      - key: CACHE_STORE
+        value: redis
+      - key: QUEUE_CONNECTION
+        value: redis
+
+      # Supabase Storage, S3-compatible API (Storage → S3 Configuration in the dashboard).
+      - key: FILESYSTEM_DISK
+        value: s3
+      - key: AWS_ENDPOINT # https://<project-ref>.supabase.co/storage/v1/s3
+        sync: false
+      - key: AWS_DEFAULT_REGION # the project's region, e.g. eu-central-1
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_BUCKET
+        value: opexos
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - key: FILES_VIRUS_SCANNER
+        value: none
+
+  - type: keyvalue
+    name: opexos-redis
+    plan: free
+    region: frankfurt # same region as the web service
+    maxmemoryPolicy: noeviction # queued jobs must not be evicted
+    ipAllowList: [] # reachable only from Render services in this account

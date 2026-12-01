@@ -1,0 +1,11 @@
+.env
+.DS_Store
+.idea/
+.vscode/
+dump.rdb
+__pycache__/
+infrastructure/terraform/.terraform/
+infrastructure/terraform/*.tfstate*
+infrastructure/terraform/backend.hcl
+infrastructure/terraform/*.tfvars
+docker/render/supabase-migrate.env

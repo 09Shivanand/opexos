@@ -1,0 +1,483 @@
+{
+  "code": "pulp_paper",
+  "name": "Paper & pulp",
+  "version": "1.0.0",
+  "description": "Integrated paper mill: fibre line, stock preparation, paper machine, finishing, rewinding, packing and material handling.",
+  "terminology": {
+    "process.activity": {
+      "one": "Operation",
+      "other": "Operations"
+    },
+    "process.task": {
+      "one": "Step",
+      "other": "Steps"
+    },
+    "batch": {
+      "one": "Reel",
+      "other": "Reels"
+    }
+  },
+  "org_levels": [
+    {
+      "code": "site",
+      "name": "Site",
+      "plural": "Sites",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "mill",
+      "name": "Mill",
+      "plural": "Mills",
+      "parents": [
+        "site"
+      ]
+    },
+    {
+      "code": "process_area",
+      "name": "Process Area",
+      "plural": "Process Areas",
+      "parents": [
+        "mill"
+      ]
+    },
+    {
+      "code": "machine",
+      "name": "Machine",
+      "plural": "Machines",
+      "parents": [
+        "mill",
+        "process_area"
+      ]
+    },
+    {
+      "code": "machine_section",
+      "name": "Machine Section",
+      "plural": "Machine Sections",
+      "parents": [
+        "machine"
+      ]
+    }
+  ],
+  "process_levels": [
+    {
+      "code": "process",
+      "name": "Process",
+      "plural": "Processes",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "activity",
+      "name": "Operation",
+      "plural": "Operations",
+      "capturable": true,
+      "parents": [
+        "process"
+      ]
+    },
+    {
+      "code": "task",
+      "name": "Step",
+      "plural": "Steps",
+      "capturable": true,
+      "parents": [
+        "activity"
+      ]
+    }
+  ],
+  "classification_schemes": [
+    {
+      "code": "delay_reason",
+      "name": "Delay reason",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "crane",
+          "label": "Waiting for crane",
+          "semantic": "waiting"
+        },
+        {
+          "code": "spool",
+          "label": "Empty spool not ready",
+          "semantic": "waiting"
+        },
+        {
+          "code": "web_break",
+          "label": "Web break",
+          "semantic": "delay"
+        },
+        {
+          "code": "tools",
+          "label": "Tools not at hand",
+          "semantic": "delay"
+        },
+        {
+          "code": "core",
+          "label": "Cores not available",
+          "semantic": "waiting"
+        },
+        {
+          "code": "quality",
+          "label": "Quality hold",
+          "semantic": "delay"
+        }
+      ]
+    },
+    {
+      "code": "study_type",
+      "name": "Study type",
+      "applies_to": "study",
+      "values": [
+        {
+          "code": "reel_change",
+          "label": "Reel change study",
+          "meta": {
+            "method": "time_motion"
+          }
+        },
+        {
+          "code": "roll_handling",
+          "label": "Roll handling study",
+          "meta": {
+            "method": "time_motion"
+          }
+        },
+        {
+          "code": "winder_set_change",
+          "label": "Winder set change study",
+          "meta": {
+            "method": "time"
+          }
+        },
+        {
+          "code": "crew_sampling",
+          "label": "Machine crew work sampling",
+          "meta": {
+            "method": "work_sampling"
+          }
+        }
+      ]
+    }
+  ],
+  "process_library": [
+    {
+      "key": "pp.fibre",
+      "level": "process",
+      "code": "FIB",
+      "name": "Fibre line and stock preparation",
+      "children": [
+        {
+          "key": "pp.fibre.wood",
+          "level": "activity",
+          "code": "FIB-01",
+          "name": "Wood handling",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.chip",
+          "level": "activity",
+          "code": "FIB-02",
+          "name": "Chipping",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.pulp",
+          "level": "activity",
+          "code": "FIB-03",
+          "name": "Pulping",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.wash",
+          "level": "activity",
+          "code": "FIB-04",
+          "name": "Washing",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.screen",
+          "level": "activity",
+          "code": "FIB-05",
+          "name": "Screening",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.bleach",
+          "level": "activity",
+          "code": "FIB-06",
+          "name": "Bleaching",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.stock",
+          "level": "activity",
+          "code": "FIB-07",
+          "name": "Stock preparation",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.fibre.approach",
+          "level": "activity",
+          "code": "FIB-08",
+          "name": "Approach flow",
+          "value_class": "va"
+        }
+      ]
+    },
+    {
+      "key": "pp.pm",
+      "level": "process",
+      "code": "PM",
+      "name": "Paper machine",
+      "children": [
+        {
+          "key": "pp.pm.headbox",
+          "level": "activity",
+          "code": "PM-01",
+          "name": "Headbox and forming",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.pm.press",
+          "level": "activity",
+          "code": "PM-02",
+          "name": "Pressing",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.pm.dry",
+          "level": "activity",
+          "code": "PM-03",
+          "name": "Drying",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.pm.calender",
+          "level": "activity",
+          "code": "PM-04",
+          "name": "Calendering",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.pm.reel_change",
+          "level": "activity",
+          "code": "RC",
+          "name": "Reel change",
+          "children": [
+            {
+              "key": "pp.pm.reel_change.prepare",
+              "level": "task",
+              "code": "RC-01",
+              "name": "Prepare empty spool",
+              "value_class": "bva"
+            },
+            {
+              "key": "pp.pm.reel_change.crane_in",
+              "level": "task",
+              "code": "RC-02",
+              "name": "Crane empty spool to reel",
+              "value_class": "nva"
+            },
+            {
+              "key": "pp.pm.reel_change.turn_up",
+              "level": "task",
+              "code": "RC-03",
+              "name": "Turn-up and threading",
+              "value_class": "va"
+            },
+            {
+              "key": "pp.pm.reel_change.transfer",
+              "level": "task",
+              "code": "RC-04",
+              "name": "Transfer full reel to rails",
+              "value_class": "va"
+            },
+            {
+              "key": "pp.pm.reel_change.crane_out",
+              "level": "task",
+              "code": "RC-05",
+              "name": "Crane full reel to unwind stand",
+              "value_class": "nva"
+            },
+            {
+              "key": "pp.pm.reel_change.inspect",
+              "level": "task",
+              "code": "RC-06",
+              "name": "Tag and inspect reel",
+              "value_class": "bva"
+            },
+            {
+              "key": "pp.pm.reel_change.clean",
+              "level": "task",
+              "code": "RC-07",
+              "name": "Clean reel area",
+              "value_class": "nva"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pp.finishing",
+      "level": "process",
+      "code": "FIN",
+      "name": "Finishing",
+      "children": [
+        {
+          "key": "pp.finishing.wind",
+          "level": "activity",
+          "code": "FIN-01",
+          "name": "Winding",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.finishing.set_change",
+          "level": "activity",
+          "code": "FIN-02",
+          "name": "Winder set change",
+          "value_class": "nva"
+        },
+        {
+          "key": "pp.finishing.slit",
+          "level": "activity",
+          "code": "FIN-03",
+          "name": "Slitting",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.finishing.rewind",
+          "level": "activity",
+          "code": "FIN-04",
+          "name": "Rewinding",
+          "value_class": "va"
+        },
+        {
+          "key": "pp.finishing.roll_handling",
+          "level": "activity",
+          "code": "FIN-05",
+          "name": "Roll handling",
+          "value_class": "nva"
+        },
+        {
+          "key": "pp.finishing.pack",
+          "level": "activity",
+          "code": "FIN-06",
+          "name": "Packing",
+          "value_class": "va"
+        }
+      ]
+    },
+    {
+      "key": "pp.support",
+      "level": "process",
+      "code": "SUP",
+      "name": "Support",
+      "children": [
+        {
+          "key": "pp.support.material",
+          "level": "activity",
+          "code": "SUP-01",
+          "name": "Material movement",
+          "value_class": "nva"
+        },
+        {
+          "key": "pp.support.tools",
+          "level": "activity",
+          "code": "SUP-02",
+          "name": "Tool retrieval",
+          "value_class": "nva"
+        },
+        {
+          "key": "pp.support.maintenance",
+          "level": "activity",
+          "code": "SUP-03",
+          "name": "Maintenance activity",
+          "value_class": "bva"
+        },
+        {
+          "key": "pp.support.quality",
+          "level": "activity",
+          "code": "SUP-04",
+          "name": "Quality inspection",
+          "value_class": "bva"
+        }
+      ]
+    }
+  ],
+  "custom_fields": [
+    {
+      "entity": "batch",
+      "key": "grade",
+      "label": "Grade",
+      "type": "text"
+    },
+    {
+      "entity": "batch",
+      "key": "grammage_gsm",
+      "label": "Grammage",
+      "type": "decimal",
+      "unit": "g/m²",
+      "min": 10,
+      "max": 500
+    },
+    {
+      "entity": "batch",
+      "key": "reel_diameter_mm",
+      "label": "Reel diameter",
+      "type": "integer",
+      "unit": "mm",
+      "min": 0
+    },
+    {
+      "entity": "equipment",
+      "key": "trim_width_mm",
+      "label": "Trim width",
+      "type": "integer",
+      "unit": "mm",
+      "min": 0
+    },
+    {
+      "entity": "batch",
+      "key": "production_run",
+      "label": "Production run",
+      "type": "text"
+    }
+  ],
+  "kpis": [
+    {
+      "code": "reel_change_time",
+      "name": "Reel change time",
+      "unit": "s",
+      "formula": "cycle_time",
+      "direction": "lower_is_better",
+      "target": 480,
+      "warning": 600,
+      "critical": 780,
+      "display_format": "duration",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ]
+    }
+  ],
+  "ai_context": {
+    "domain_notes": "Paper machine reel changes interrupt winding; crane availability and spool preparation are common causes of waiting.",
+    "glossary": [
+      {
+        "term": "Turn-up",
+        "meaning": "Transferring the paper web onto the new spool."
+      },
+      {
+        "term": "Spool",
+        "meaning": "Steel shaft the paper is wound onto at the reel."
+      }
+    ]
+  },
+  "methodologies": [
+    "time",
+    "time_motion",
+    "work_sampling",
+    "process"
+  ]
+}

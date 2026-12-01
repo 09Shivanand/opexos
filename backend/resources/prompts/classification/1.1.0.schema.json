@@ -1,0 +1,5 @@
+{"type":"object","required":["suggestions","assumptions","limitations"],"additionalProperties":false,"properties":{
+ "suggestions":{"type":"array","items":{"type":"object","required":["observation_id","scheme","value_code","confidence","reason"],"additionalProperties":false,"properties":{
+  "observation_id":{"type":"string","pattern":"^[0-9a-f-]{36}$"},"scheme":{"type":"string","maxLength":60},"value_code":{"type":"string","maxLength":60},
+  "confidence":{"enum":["low","medium","high"]},"reason":{"type":"string","minLength":5,"maxLength":300}}}},
+ "assumptions":{"type":"array","items":{"type":"string","maxLength":300}},"limitations":{"type":"array","items":{"type":"string","maxLength":300}}}}

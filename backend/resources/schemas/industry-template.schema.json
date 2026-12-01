@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpExOS industry template",
+  "type": "object",
+  "required": [
+    "code",
+    "name",
+    "version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,39}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "regulated": {
+      "type": "boolean"
+    },
+    "methodologies": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "time",
+          "motion",
+          "time_motion",
+          "work_sampling",
+          "process",
+          "smed",
+          "line_balancing",
+          "oee"
+        ]
+      }
+    },
+    "terminology": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/term"
+      }
+    },
+    "org_levels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/level"
+      }
+    },
+    "process_levels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/level"
+      }
+    },
+    "classification_schemes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/scheme"
+      }
+    },
+    "process_library": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/processNode"
+      }
+    },
+    "custom_fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/customField"
+      }
+    },
+    "kpis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/kpi"
+      }
+    },
+    "report_templates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/reportTemplate"
+      }
+    },
+    "ai_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain_notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "term",
+              "meaning"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "term": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,59}$"
+    },
+    "term": {
+      "type": "object",
+      "required": [
+        "one",
+        "other"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "one": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "other": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "plural"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "plural": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "root": {
+          "type": "boolean"
+        },
+        "capturable": {
+          "type": "boolean"
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/code"
+          }
+        }
+      }
+    },
+    "scheme": {
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "applies_to",
+        "values"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "applies_to": {
+          "enum": [
+            "observation",
+            "finding",
+            "equipment",
+            "operator",
+            "study",
+            "recommendation"
+          ]
+        },
+        "multi": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "$ref": "#/definitions/code"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "semantic": {
+                "enum": [
+                  "value_added",
+                  "business_value_added",
+                  "non_value_added",
+                  "work",
+                  "waiting",
+                  "walking",
+                  "searching",
+                  "transport",
+                  "handling",
+                  "inspection",
+                  "setup",
+                  "cleaning",
+                  "delay",
+                  "idle",
+                  "rework",
+                  "documentation",
+                  "communication",
+                  "other",
+                  "low",
+                  "medium",
+                  "high",
+                  "critical",
+                  "running",
+                  "minor_stop",
+                  "breakdown",
+                  "planned_stop",
+                  "no_demand"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "icon": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "meta": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "processNode": {
+      "type": "object",
+      "required": [
+        "key",
+        "level",
+        "code",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.]{1,120}$"
+        },
+        "level": {
+          "$ref": "#/definitions/code"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,59}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "value_class": {
+          "$ref": "#/definitions/code"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/processNode"
+          }
+        }
+      }
+    },
+    "customField": {
+      "type": "object",
+      "required": [
+        "entity",
+        "key",
+        "label",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "enum": [
+            "org_unit",
+            "equipment",
+            "batch",
+            "study",
+            "observation",
+            "operator"
+          ]
+        },
+        "key": {
+          "$ref": "#/definitions/code"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "help": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "type": {
+          "enum": [
+            "text",
+            "long_text",
+            "number",
+            "decimal",
+            "integer",
+            "boolean",
+            "date",
+            "datetime",
+            "select",
+            "multi_select",
+            "unit_value"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "kpi": {
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "formula"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "formula": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "aggregation": {
+          "enum": [
+            "study",
+            "project",
+            "org_unit"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "lower_is_better",
+            "higher_is_better",
+            "target_band"
+          ]
+        },
+        "target": {
+          "type": "number"
+        },
+        "warning": {
+          "type": "number"
+        },
+        "critical": {
+          "type": "number"
+        },
+        "display_format": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "filters": {
+          "type": "object"
+        },
+        "methodologies": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "time",
+              "motion",
+              "time_motion",
+              "work_sampling",
+              "process",
+              "smed",
+              "line_balancing",
+              "oee"
+            ]
+          }
+        },
+        "industries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_source": {
+          "enum": [
+            "observations",
+            "sampling",
+            "process_map",
+            "improvement",
+            "manual"
+          ]
+        }
+      }
+    },
+    "reportTemplate": {
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "scope",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "scope": {
+          "enum": [
+            "study",
+            "project"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z_]+$"
+              },
+              "options": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

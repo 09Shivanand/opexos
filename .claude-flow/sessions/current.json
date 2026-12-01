@@ -1,0 +1,12 @@
+{
+  "id": "session-1795760545092",
+  "startedAt": "2026-11-27T06:22:25.092Z",
+  "cwd": "/var/www/html/opexos",
+  "context": {},
+  "metrics": {
+    "edits": 10,
+    "commands": 0,
+    "tasks": 0,
+    "errors": 0
+  }
+}

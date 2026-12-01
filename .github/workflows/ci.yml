@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (PHP 8.4, PostgreSQL 16)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: opexos
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pgsql, redis, intl, zip, bcmath
+          coverage: none
+      - name: Create a non-superuser database role (RLS must apply)
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE ROLE opexos LOGIN PASSWORD 'secret' NOSUPERUSER NOBYPASSRLS CREATEDB;"
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE opexos_test OWNER opexos;"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.json', 'backend/composer.lock') }}
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Tests (incl. tenant isolation and RLS suites)
+        run: vendor/bin/phpunit
+      - name: Industry templates are valid
+        run: php artisan opexos:publish-templates --validate-only
+      - name: Industry-neutral core check
+        run: ../scripts/check-industry-neutrality.sh
+
+  frontend:
+    name: Frontend (type-check, lint, unit tests, build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm audit --audit-level=high --omit=dev
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: End-to-end (critical workflows)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: opexos_app
+      DB_PASSWORD: opexos_app
+      DB_DATABASE: opexos
+      APP_DEBUG: "false"
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_pgsql, pgsql, intl, zip, bcmath", coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Database roles as in production (owner migrates, runtime role has data access only)
+        run: psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+      - name: Start API with demo data
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env && php artisan key:generate
+          DB_USERNAME=opexos_owner DB_PASSWORD=opexos_owner php artisan migrate --force
+          DB_USERNAME=opexos_owner DB_PASSWORD=opexos_owner php artisan opexos:grant-runtime-role opexos_app
+          php artisan db:seed --force
+          php artisan opexos:security-check --strict
+          php artisan serve --port=8000 > /tmp/api.log 2>&1 &
+      - name: Run Playwright
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: frontend/test-results }
+      - name: Serve the built SPA for the scan
+        working-directory: frontend
+        run: |
+          npm run build
+          npx vite preview --port 4173 --strictPort > /tmp/spa.log 2>&1 &
+          sleep 3
+      - name: OWASP ZAP baseline (passive scan of SPA and API)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://127.0.0.1:4173/demo-paper/login
+          rules_file_name: .zap/rules.tsv
+          cmd_options: -a -j -I
+          allow_issue_writing: false
+          fail_action: true
+      - name: OWASP ZAP baseline (API)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://127.0.0.1:8000/health
+          rules_file_name: .zap/rules.tsv
+          cmd_options: -I
+          allow_issue_writing: false
+          fail_action: true
+
+  secrets:
+    name: Secret scanning (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: { context: ., file: docker/php/Dockerfile, push: false, tags: "opexos/api:ci" }
+      - uses: docker/build-push-action@v6
+        with: { context: ., file: docker/nginx/Dockerfile, push: false, tags: "opexos/web:ci" }

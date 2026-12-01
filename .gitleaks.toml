@@ -1,0 +1,28 @@
+# gitleaks: default rules plus OpExOS token prefixes. Allowlisted values are the
+# documented, public demo/development credentials - never real secrets.
+title = "OpExOS"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "opexos-api-token"
+description = "OpExOS personal access token (opx_ prefix)"
+regex = '''opx_[A-Za-z0-9]{40,}'''
+keywords = ["opx_"]
+
+[allowlist]
+description = "Public demo and local-development values"
+regexes = [
+  '''OpExOS-Demo-2026''',
+  '''opexos_(app|owner)''',
+  '''opexos-secret''',
+  '''POSTGRES_PASSWORD:-postgres''',
+]
+paths = [
+  '''(^|/)vendor/''',
+  '''(^|/)node_modules/''',
+  '''frontend/package-lock\.json''',
+  '''backend/composer\.lock''',
+  '''docs/api/openapi\.ya?ml''',
+]

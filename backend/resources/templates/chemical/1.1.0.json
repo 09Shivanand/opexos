@@ -1,0 +1,497 @@
+{
+  "code": "chemical",
+  "name": "Chemical manufacturing",
+  "version": "1.1.0",
+  "description": "Batch chemical and API manufacturing: charging, reaction, filtration, drying, milling, packing, cleaning and changeover.",
+  "terminology": {
+    "process.sub_process": {
+      "one": "Unit operation",
+      "other": "Unit operations"
+    },
+    "batch": {
+      "one": "Batch",
+      "other": "Batches"
+    }
+  },
+  "org_levels": [
+    {
+      "code": "site",
+      "name": "Site",
+      "plural": "Sites",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "plant",
+      "name": "Plant",
+      "plural": "Plants",
+      "parents": [
+        "site"
+      ]
+    },
+    {
+      "code": "department",
+      "name": "Department",
+      "plural": "Departments",
+      "parents": [
+        "plant"
+      ]
+    },
+    {
+      "code": "section",
+      "name": "Section",
+      "plural": "Sections",
+      "parents": [
+        "department"
+      ]
+    }
+  ],
+  "process_levels": [
+    {
+      "code": "process",
+      "name": "Process",
+      "plural": "Processes",
+      "root": true,
+      "parents": []
+    },
+    {
+      "code": "sub_process",
+      "name": "Unit operation",
+      "plural": "Unit operations",
+      "parents": [
+        "process"
+      ]
+    },
+    {
+      "code": "activity",
+      "name": "Activity",
+      "plural": "Activities",
+      "capturable": true,
+      "parents": [
+        "sub_process"
+      ]
+    },
+    {
+      "code": "task",
+      "name": "Task",
+      "plural": "Tasks",
+      "capturable": true,
+      "parents": [
+        "activity"
+      ]
+    }
+  ],
+  "classification_schemes": [
+    {
+      "code": "delay_reason",
+      "name": "Delay reason",
+      "applies_to": "observation",
+      "values": [
+        {
+          "code": "qc_result",
+          "label": "Waiting for QC result",
+          "semantic": "waiting"
+        },
+        {
+          "code": "raw_material",
+          "label": "Waiting for raw material",
+          "semantic": "waiting"
+        },
+        {
+          "code": "operator",
+          "label": "Waiting for operator",
+          "semantic": "waiting"
+        },
+        {
+          "code": "permit",
+          "label": "Permit to work pending",
+          "semantic": "waiting"
+        },
+        {
+          "code": "utilities",
+          "label": "Utilities (steam, nitrogen, cooling)",
+          "semantic": "delay"
+        },
+        {
+          "code": "equipment",
+          "label": "Equipment fault",
+          "semantic": "delay"
+        },
+        {
+          "code": "documentation",
+          "label": "Batch record documentation",
+          "semantic": "delay"
+        }
+      ]
+    },
+    {
+      "code": "study_type",
+      "name": "Study type",
+      "applies_to": "study",
+      "values": [
+        {
+          "code": "filter_change",
+          "label": "Filter change study",
+          "meta": {
+            "method": "time_motion"
+          }
+        },
+        {
+          "code": "charging",
+          "label": "Raw material charging study",
+          "meta": {
+            "method": "time"
+          }
+        },
+        {
+          "code": "batch_cycle",
+          "label": "Batch cycle time study",
+          "meta": {
+            "method": "time"
+          }
+        },
+        {
+          "code": "changeover",
+          "label": "Changeover and cleaning study",
+          "meta": {
+            "method": "smed"
+          }
+        },
+        {
+          "code": "operator_sampling",
+          "label": "Operator work sampling",
+          "meta": {
+            "method": "work_sampling"
+          }
+        },
+        {
+          "code": "qa_interaction",
+          "label": "QA/QC interaction study",
+          "meta": {
+            "method": "time"
+          }
+        }
+      ]
+    }
+  ],
+  "process_library": [
+    {
+      "key": "chem.batch",
+      "level": "process",
+      "code": "BATCH",
+      "name": "Batch manufacturing",
+      "children": [
+        {
+          "key": "chem.charging",
+          "level": "sub_process",
+          "code": "CHG",
+          "name": "Raw material charging",
+          "children": [
+            {
+              "key": "chem.charging.verify",
+              "level": "activity",
+              "code": "CHG-01",
+              "name": "Verify and dispense raw material",
+              "value_class": "bva"
+            },
+            {
+              "key": "chem.charging.solids",
+              "level": "activity",
+              "code": "CHG-02",
+              "name": "Charge solids",
+              "value_class": "va"
+            },
+            {
+              "key": "chem.charging.liquids",
+              "level": "activity",
+              "code": "CHG-03",
+              "name": "Charge liquids",
+              "value_class": "va"
+            }
+          ]
+        },
+        {
+          "key": "chem.reaction",
+          "level": "sub_process",
+          "code": "RXN",
+          "name": "Reaction",
+          "children": [
+            {
+              "key": "chem.reaction.heat",
+              "level": "activity",
+              "code": "RXN-01",
+              "name": "Heat up to reaction temperature",
+              "value_class": "va"
+            },
+            {
+              "key": "chem.reaction.hold",
+              "level": "activity",
+              "code": "RXN-02",
+              "name": "Hold and monitor",
+              "value_class": "va"
+            },
+            {
+              "key": "chem.reaction.ipc",
+              "level": "activity",
+              "code": "RXN-03",
+              "name": "In-process sampling",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "chem.filtration",
+          "level": "sub_process",
+          "code": "FLT",
+          "name": "Filtration",
+          "children": [
+            {
+              "key": "chem.filtration.change",
+              "level": "activity",
+              "code": "FLT-CHG",
+              "name": "Filter change",
+              "children": [
+                {
+                  "key": "chem.filtration.change.isolate",
+                  "level": "task",
+                  "code": "FLT-CHG-01",
+                  "name": "Isolate and drain the filter",
+                  "value_class": "bva"
+                },
+                {
+                  "key": "chem.filtration.change.open",
+                  "level": "task",
+                  "code": "FLT-CHG-02",
+                  "name": "Open the filter housing",
+                  "value_class": "nva"
+                },
+                {
+                  "key": "chem.filtration.change.remove",
+                  "level": "task",
+                  "code": "FLT-CHG-03",
+                  "name": "Remove cake and spent cloth",
+                  "value_class": "nva"
+                },
+                {
+                  "key": "chem.filtration.change.fetch",
+                  "level": "task",
+                  "code": "FLT-CHG-04",
+                  "name": "Fetch new filter cloth",
+                  "value_class": "nva"
+                },
+                {
+                  "key": "chem.filtration.change.install",
+                  "level": "task",
+                  "code": "FLT-CHG-05",
+                  "name": "Install new filter cloth",
+                  "value_class": "va"
+                },
+                {
+                  "key": "chem.filtration.change.test",
+                  "level": "task",
+                  "code": "FLT-CHG-06",
+                  "name": "Close and pressure test",
+                  "value_class": "bva"
+                },
+                {
+                  "key": "chem.filtration.change.record",
+                  "level": "task",
+                  "code": "FLT-CHG-07",
+                  "name": "Record in batch record",
+                  "value_class": "bva"
+                }
+              ]
+            },
+            {
+              "key": "chem.filtration.run",
+              "level": "activity",
+              "code": "FLT-RUN",
+              "name": "Filtration run",
+              "value_class": "va"
+            }
+          ]
+        },
+        {
+          "key": "chem.drying",
+          "level": "sub_process",
+          "code": "DRY",
+          "name": "Drying",
+          "children": [
+            {
+              "key": "chem.drying.load",
+              "level": "activity",
+              "code": "DRY-01",
+              "name": "Load dryer",
+              "value_class": "va"
+            },
+            {
+              "key": "chem.drying.unload",
+              "level": "activity",
+              "code": "DRY-02",
+              "name": "Unload dryer",
+              "value_class": "va"
+            }
+          ]
+        },
+        {
+          "key": "chem.milling",
+          "level": "sub_process",
+          "code": "MIL",
+          "name": "Milling",
+          "children": [
+            {
+              "key": "chem.milling.run",
+              "level": "activity",
+              "code": "MIL-01",
+              "name": "Mill and sieve",
+              "value_class": "va"
+            }
+          ]
+        },
+        {
+          "key": "chem.packing",
+          "level": "sub_process",
+          "code": "PCK",
+          "name": "Packing",
+          "children": [
+            {
+              "key": "chem.packing.fill",
+              "level": "activity",
+              "code": "PCK-01",
+              "name": "Fill and seal drums",
+              "value_class": "va"
+            },
+            {
+              "key": "chem.packing.label",
+              "level": "activity",
+              "code": "PCK-02",
+              "name": "Label and palletise",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "chem.cleaning",
+          "level": "sub_process",
+          "code": "CLN",
+          "name": "Cleaning",
+          "children": [
+            {
+              "key": "chem.cleaning.cip",
+              "level": "activity",
+              "code": "CLN-01",
+              "name": "Clean in place",
+              "value_class": "bva"
+            },
+            {
+              "key": "chem.cleaning.swab",
+              "level": "activity",
+              "code": "CLN-02",
+              "name": "Swab sampling",
+              "value_class": "bva"
+            }
+          ]
+        },
+        {
+          "key": "chem.changeover",
+          "level": "sub_process",
+          "code": "CHO",
+          "name": "Changeover",
+          "children": [
+            {
+              "key": "chem.changeover.prepare",
+              "level": "activity",
+              "code": "CHO-01",
+              "name": "Prepare for next product",
+              "value_class": "nva"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "custom_fields": [
+    {
+      "entity": "batch",
+      "key": "batch_size_kg",
+      "label": "Batch size",
+      "type": "decimal",
+      "unit": "kg",
+      "min": 0
+    },
+    {
+      "entity": "batch",
+      "key": "reactor",
+      "label": "Reactor",
+      "type": "text"
+    },
+    {
+      "entity": "equipment",
+      "key": "working_volume_l",
+      "label": "Working volume",
+      "type": "decimal",
+      "unit": "L",
+      "min": 0
+    },
+    {
+      "entity": "observation",
+      "key": "ppe_level",
+      "label": "PPE level",
+      "type": "select",
+      "options": [
+        "Standard",
+        "Chemical suit",
+        "Breathing apparatus"
+      ]
+    },
+    {
+      "entity": "batch",
+      "key": "campaign",
+      "label": "Campaign",
+      "type": "text"
+    }
+  ],
+  "kpis": [
+    {
+      "code": "filter_change_time",
+      "name": "Filter change time",
+      "unit": "s",
+      "formula": "cycle_time",
+      "direction": "lower_is_better",
+      "target": 2700,
+      "warning": 3300,
+      "critical": 4200,
+      "display_format": "duration",
+      "description": "Average time of a complete filter change.",
+      "methodologies": [
+        "time",
+        "time_motion"
+      ]
+    }
+  ],
+  "ai_context": {
+    "domain_notes": "Batch chemical / API plant. Filter changes and cleaning are often on the critical path between batches. QC release waits are a frequent delay.",
+    "glossary": [
+      {
+        "term": "IPC",
+        "meaning": "In-process control sample."
+      },
+      {
+        "term": "CIP",
+        "meaning": "Clean in place."
+      },
+      {
+        "term": "Filter cake",
+        "meaning": "Solids retained on the filter cloth."
+      }
+    ]
+  },
+  "regulated": true,
+  "methodologies": [
+    "time",
+    "time_motion",
+    "work_sampling",
+    "process",
+    "smed"
+  ]
+}
