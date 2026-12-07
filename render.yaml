@@ -8,7 +8,7 @@ services:
     name: opexos-demo
     runtime: docker
     plan: free
-    region: frankfurt # pick the region closest to your Supabase project
+    region: singapore # pick the region closest to your Supabase project
     dockerfilePath: ./docker/render/Dockerfile
     dockerContext: .
     healthCheckPath: /health
@@ -84,6 +84,6 @@ services:
   - type: keyvalue
     name: opexos-redis
     plan: free
-    region: frankfurt # same region as the web service
+    region: singapore # same region as the web service
     maxmemoryPolicy: noeviction # queued jobs must not be evicted
     ipAllowList: [] # reachable only from Render services in this account
